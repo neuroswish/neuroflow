@@ -51,8 +51,15 @@ export async function pkceChallenge(verifier: string) {
 }
 
 export function safeReturnTo(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";
-  return value;
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
+  try {
+    const base = new URL(configuredAppUrl());
+    const target = new URL(value, base);
+    if (target.origin !== base.origin) return "/";
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return "/";
+  }
 }
 
 export function configuredAppUrl() {

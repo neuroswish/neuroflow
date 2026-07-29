@@ -8,7 +8,9 @@ export function requestHasTrustedOrigin(request: Request) {
 }
 
 export function appendStatus(path: string, key: string, value: string) {
-  const target = new URL(path, configuredAppUrl());
+  const base = new URL(configuredAppUrl());
+  const candidate = new URL(path, base);
+  const target = candidate.origin === base.origin ? candidate : new URL("/", base);
   target.searchParams.set(key, value);
   return target;
 }

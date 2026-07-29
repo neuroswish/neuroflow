@@ -134,6 +134,8 @@ test("keeps gesture ownership, center snapping, and literal album transitions", 
 test("isolates owner catalog authorization from visitor playback", async () => {
   const ownerSource = await readFile(new URL("app/lib/spotify-server.ts", projectRoot), "utf8");
   const playbackSource = await readFile(new URL("app/lib/playback-session.ts", projectRoot), "utf8");
+  const sessionSource = await readFile(new URL("app/lib/session.ts", projectRoot), "utf8");
+  const requestSecuritySource = await readFile(new URL("app/lib/request-security.ts", projectRoot), "utf8");
   const playerSource = await readFile(new URL("app/spotify-player.tsx", projectRoot), "utf8");
   const nowPlayingSource = await readFile(new URL("app/owner-now-playing.tsx", projectRoot), "utf8");
   const authScript = await readFile(new URL("scripts/authorize-owner.mjs", projectRoot), "utf8");
@@ -147,6 +149,9 @@ test("isolates owner catalog authorization from visitor playback", async () => {
   assert.doesNotMatch(playbackSource, /user-library-read/);
   assert.match(playerSource, /https:\/\/sdk\.scdn\.co\/spotify-player\.js/);
   assert.doesNotMatch(playerSource, /localStorage/);
+  assert.match(sessionSource, /value\.includes\("\\\\"\)/);
+  assert.match(sessionSource, /target\.origin !== base\.origin/);
+  assert.match(requestSecuritySource, /candidate\.origin === base\.origin/);
   assert.match(nowPlayingSource, /\/api\/spotify\/now-playing/);
   assert.match(nowPlayingSource, /POLL_INTERVAL = 15_000/);
 });
