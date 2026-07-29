@@ -1,0 +1,9 @@
+{
+  "name": "neuroflow",
+  "short_name": "neuroflow",
+  "description": "Explore a living coverflow of my Spotify liked songs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000"
+}
