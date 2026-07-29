@@ -4,7 +4,7 @@ import "./globals.css";
 const description = "Explore a living coverflow of my Spotify liked songs.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://neuroflow.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://neuroflow-beige.vercel.app"),
   title: "neuroflow",
   description,
   applicationName: "neuroflow",

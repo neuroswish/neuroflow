@@ -62,6 +62,7 @@ async function render(pathname) {
 }
 
 test("server-renders the Neuroflow catalog and metadata", async () => {
+  const layoutSource = await readFile(new URL("app/layout.tsx", projectRoot), "utf8");
   const response = await render("/");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -74,6 +75,7 @@ test("server-renders the Neuroflow catalog and metadata", async () => {
   assert.match(html, />Maya Rivers</);
   assert.match(html, /aria-label="Cover flow"/);
   assert.doesNotMatch(html, /SPOTIFY_CLIENT_SECRET|SPOTIFY_OWNER_REFRESH_TOKEN|SPOTIFY_SESSION_SECRET/);
+  assert.match(layoutSource, /https:\/\/neuroflow-beige\.vercel\.app/);
 });
 
 test("supports track query deep links and a noindex 404", async () => {

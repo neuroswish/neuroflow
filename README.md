@@ -17,7 +17,7 @@ Create one application in the [Spotify Developer Dashboard](https://developer.sp
 ```text
 http://127.0.0.1:4387/callback
 http://127.0.0.1:3000/api/spotify/playback/callback
-https://neuroflow.vercel.app/api/spotify/playback/callback
+https://neuroflow-beige.vercel.app/api/spotify/playback/callback
 ```
 
 Spotify requires the explicit loopback IP for local callbacks; `localhost` is not accepted. Copy `.env.example` to `.env.local`, then enter the app&apos;s client ID and secret locally. Never paste secrets into chat or commit them.
@@ -57,7 +57,7 @@ In Spotify Development Mode, only five manually allowlisted authenticated users 
 
 ## Vercel
 
-Add every value from `.env.example` to the Vercel project for Production, Preview, and Development as appropriate. Set `NEXT_PUBLIC_APP_URL` to `https://neuroflow.vercel.app` in production. The owner refresh token and client secret are server-only.
+Add every value from `.env.example` to the Vercel project for Production, Preview, and Development as appropriate. Set `NEXT_PUBLIC_APP_URL` to `https://neuroflow-beige.vercel.app` in production. The owner refresh token and client secret are server-only.
 
 ## Validation
 

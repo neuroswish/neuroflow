@@ -63,7 +63,8 @@ export function safeReturnTo(value: string | null) {
 }
 
 export function configuredAppUrl() {
-  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    (process.env.VERCEL_ENV === "production" ? "https://neuroflow-beige.vercel.app" : "");
   if (!raw) throw new Error("NEXT_PUBLIC_APP_URL is not configured");
   const url = new URL(raw);
   const loopback = url.hostname === "127.0.0.1" || url.hostname === "[::1]";
