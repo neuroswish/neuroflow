@@ -19,6 +19,7 @@ import {
   forwardRef,
 } from "react";
 import { createPortal } from "react-dom";
+import { useWebHaptics } from "web-haptics/react";
 import type { PublicCatalog, PublicTrack } from "./lib/types";
 import { OwnerNowPlaying } from "./owner-now-playing";
 import { PlayerProvider, usePlayer } from "./spotify-player";
@@ -283,6 +284,7 @@ function CoverFlow({
   onChange(index: number): void;
   onPlay(id: string): void;
 }) {
+  const { trigger: triggerHaptic } = useWebHaptics();
   const [desktop, setDesktop] = useState(false);
   const [mounted, setMounted] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -356,15 +358,21 @@ function CoverFlow({
     return () => media.removeEventListener("change", update);
   }, []);
 
+  const commitIndex = useCallback((index: number, feedback?: SoundKind) => {
+    if (index === activeRef.current) return false;
+    activeRef.current = index;
+    internalIndexRef.current = index;
+    if (feedback) sound(feedback);
+    void triggerHaptic("selection");
+    onChangeRef.current(index);
+    return true;
+  }, [triggerHaptic]);
+
   const emitIndex = useCallback((position: number, currentSpacing: number, currentLength: number) => {
     if (!currentLength || programmaticRef.current) return;
     const index = modulo(Math.round(position / currentSpacing), currentLength);
-    if (index !== activeRef.current) {
-      internalIndexRef.current = index;
-      sound("tick");
-      onChangeRef.current(index);
-    }
-  }, []);
+    commitIndex(index, "tick");
+  }, [commitIndex]);
 
   const startSpring = useCallback(() => {
     const motion = motionRef.current;
@@ -467,16 +475,12 @@ function CoverFlow({
     programmaticRef.current = true;
     setTarget(destination);
     const index = modulo(Math.round(destination / spacing), length);
-    if (index !== activeRef.current) {
-      internalIndexRef.current = index;
-      onChangeRef.current(index);
-    }
+    commitIndex(index);
     return destination;
-  }, [length, setTarget, spacing]);
+  }, [commitIndex, length, setTarget, spacing]);
 
   const snapToIndex = useCallback((index: number, feedback: SoundKind = "tap") => {
     if (!length) return;
-    sound(feedback);
     if (wheelTimerRef.current !== null) {
       window.clearTimeout(wheelTimerRef.current);
       wheelTimerRef.current = null;
@@ -486,10 +490,9 @@ function CoverFlow({
     const delta = wrappedPixelDelta(motion.current, index * spacing, range);
     const destination = Math.round((motion.current + delta) / spacing) * spacing;
     programmaticRef.current = true;
-    internalIndexRef.current = index;
-    onChangeRef.current(index);
+    commitIndex(index, feedback);
     setTarget(destination);
-  }, [length, setTarget, spacing]);
+  }, [commitIndex, length, setTarget, spacing]);
 
   useEffect(() => {
     const stage = stageRef.current;
