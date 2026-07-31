@@ -133,6 +133,20 @@ test("keeps gesture ownership, center snapping, and literal album transitions", 
   assert.match(styles, /\.yf-title-layer,\s*\.yf-album-layer\s*\{/);
 });
 
+test("adds one shared selection haptic to user-driven coverflow changes", async () => {
+  const flowSource = await readFile(new URL("app/flow-experience.tsx", projectRoot), "utf8");
+  const packageJson = JSON.parse(await readFile(new URL("package.json", projectRoot), "utf8"));
+  const commitStart = flowSource.indexOf("const commitIndex = useCallback");
+  const commitEnd = flowSource.indexOf("const emitIndex = useCallback", commitStart);
+  assert.ok(commitStart >= 0 && commitEnd > commitStart);
+  const commitSource = flowSource.slice(commitStart, commitEnd);
+  assert.equal(packageJson.dependencies["web-haptics"], "^0.0.6");
+  assert.match(flowSource, /import \{ useWebHaptics \} from "web-haptics\/react"/);
+  assert.equal(flowSource.match(/triggerHaptic\("selection"\)/g)?.length, 1);
+  assert.equal(flowSource.match(/commitIndex\(/g)?.length, 3);
+  assert.ok(commitSource.indexOf("triggerHaptic") < commitSource.indexOf("onChangeRef.current"));
+});
+
 test("isolates owner catalog authorization from visitor playback", async () => {
   const ownerSource = await readFile(new URL("app/lib/spotify-server.ts", projectRoot), "utf8");
   const playbackSource = await readFile(new URL("app/lib/playback-session.ts", projectRoot), "utf8");
